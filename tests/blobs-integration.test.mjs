@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdir,mkdtemp,rm} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import {BlobsServer} from '@netlify/blobs/server';
+import {getStore,setEnvironmentContext} from '@netlify/blobs';
+import visitors from '../netlify/functions/visitors.mjs';
+
+test('production function works with the real Netlify Blobs SDK and local storage server',async t=>{
+ const base=resolve('.netlify/test-storage');await mkdir(base,{recursive:true});
+ const directory=await mkdtemp(join(base,'run-'));
+ assert(directory.startsWith(base+sep),'Test cleanup must stay inside the test-storage directory');
+ const server=new BlobsServer({directory,token:'local-test-token',logger:()=>{}});
+ t.after(async()=>{await server.stop();setEnvironmentContext({});await rm(directory,{recursive:true,force:true})});
+ const {port}=await server.start();
+ const address=`http://127.0.0.1:${port}`;
+ setEnvironmentContext({siteID:'local-nest-in-pg',token:'local-test-token',apiURL:address,edgeURL:address,uncachedEdgeURL:address});
+ const post=id=>new Request('https://local-example.netlify.app/api/visitors',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://local-example.netlify.app'},body:JSON.stringify({session:id})});
+ const id=randomUUID();const first=await visitors(post(id));
+ assert.equal(first.status,200,await first.clone().text());
+ assert.deepEqual(await first.json(),{total:1,active:1});
+ assert.deepEqual(await(await visitors(post(id))).json(),{total:1,active:1});
+ assert.deepEqual(await(await visitors(post(randomUUID()))).json(),{total:2,active:2});
+ const store=getStore({name:'nest-in-pg-visitors-v1',consistency:'strong'});
+ const snapshot=await store.getWithMetadata('counts',{type:'json'});
+ assert.equal(snapshot.data.total,2);
+ const conflict=await store.setJSON('counts',{invalid:'must not replace data'},{onlyIfNew:true});
+ assert.equal(conflict.modified,false);
+ const stale=await store.setJSON('counts',{invalid:'must not replace data'},{onlyIfMatch:'wrong-etag'});
+ assert.equal(stale.modified,false);
+ assert.equal((await store.getWithMetadata('counts',{type:'json'})).data.total,2);
+});
