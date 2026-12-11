@@ -15,9 +15,18 @@ const singleRoomPhotos=[
 function SingleRoomPhotos(){
  const [selected,setSelected]=useState(0);
  const current=singleRoomPhotos[selected];
+ const photoCount=singleRoomPhotos.length;
  return <div className="single-room-gallery" role="region" aria-label="Single-sharing room photos">
   <div className="room-photo single-room-photo">
    <img src={current.src} alt={current.alt} width={960} height={1280} loading="lazy"/>
+   <button className="single-room-arrow previous" type="button" aria-label="Previous single-sharing photo"
+    onClick={()=>setSelected(index=>(index+photoCount-1)%photoCount)}>
+    <ChevronLeft size={22} aria-hidden="true"/>
+   </button>
+   <button className="single-room-arrow next" type="button" aria-label="Next single-sharing photo"
+    onClick={()=>setSelected(index=>(index+1)%photoCount)}>
+    <ChevronRight size={22} aria-hidden="true"/>
+   </button>
   </div>
   <div className="single-room-thumbnails" role="group" aria-label="Choose a single-sharing photo">
    {singleRoomPhotos.map((item,index)=><button key={item.src} type="button" aria-label={`Show single-sharing photo ${index+1}`} aria-pressed={selected===index} onClick={()=>setSelected(index)}>

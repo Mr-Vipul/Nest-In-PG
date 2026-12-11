@@ -8,6 +8,22 @@ ul{margin:0}
 .single-room-gallery{min-width:0}
 .single-room-photo{background:#e8ebdf}
 .single-room-photo img{object-fit:contain;object-position:center}
+.single-room-arrow{
+ position:absolute;
+ top:50%;
+ transform:translateY(-50%);
+ display:grid;
+ place-items:center;
+ width:44px;
+ height:44px;
+ padding:0;
+ border-radius:50%;
+ background:var(--ink);
+ color:white;
+}
+.single-room-arrow.previous{left:12px}
+.single-room-arrow.next{right:12px}
+.single-room-arrow:focus-visible{outline:2px solid white;outline-offset:2px}
 .single-room-thumbnails{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .single-room-thumbnails button{padding:3px;background:transparent;border:2px solid transparent;border-radius:6px;min-height:64px}
 .single-room-thumbnails button[aria-pressed=true]{border-color:var(--ink);background:#e9eddd}
