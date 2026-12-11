@@ -28,11 +28,6 @@ function SingleRoomPhotos(){
     <ChevronRight size={22} aria-hidden="true"/>
    </button>
   </div>
-  <div className="single-room-thumbnails" role="group" aria-label="Choose a single-sharing photo">
-   {singleRoomPhotos.map((item,index)=><button key={item.src} type="button" aria-label={`Show single-sharing photo ${index+1}`} aria-pressed={selected===index} onClick={()=>setSelected(index)}>
-    <img src={item.src} alt="" width={960} height={1280} loading="lazy"/>
-   </button>)}
-  </div>
   <p className="single-room-caption" aria-live="polite">Single sharing · Photo {selected+1} of {singleRoomPhotos.length}</p>
  </div>;
 }
